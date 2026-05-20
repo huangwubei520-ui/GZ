@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>HUANGWUBEI — 作品集</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{ --fg:#eef0f4; --dim:#7d808a;
+    --sans:'Space Grotesk',-apple-system,'PingFang SC',sans-serif;
+    --disp:'Sora','Space Grotesk',sans-serif; }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html,body{ width:100%; height:100%; overflow:hidden; background:#04050a; }
+  body{ font-family:var(--sans);
+    color:var(--fg); -webkit-font-smoothing:antialiased; cursor:none; }
+  #gl{ position:fixed; inset:0; display:block; }
+
+  /* 暗角 + 颗粒(廉价氛围层) */
+  .vig{ position:fixed; inset:0; pointer-events:none; z-index:2;
+    background:radial-gradient(125% 125% at 50% 45%, transparent 52%, rgba(0,0,0,.62) 100%); }
+  .grain{ position:fixed; inset:-50%; pointer-events:none; z-index:3; opacity:.045;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    animation:gr 1s steps(2) infinite; }
+  @keyframes gr{0%{transform:translate(0,0)}50%{transform:translate(-3%,2%)}100%{transform:translate(2%,-3%)}}
+
+  /* HUD */
+  .hud{ position:fixed; inset:0; z-index:6; pointer-events:none; }
+  .nav{ position:absolute; top:30px; right:38px; display:flex; align-items:center; gap:14px;
+    padding:11px 22px; border:1px solid rgba(255,255,255,.16); border-radius:30px;
+    font-size:12px; letter-spacing:.22em; pointer-events:auto;
+    background:rgba(10,12,20,.35); backdrop-filter:blur(6px);
+    box-shadow:0 0 26px -6px rgba(120,180,255,.35); }
+  .nav b{ cursor:none; transition:color .3s; } .nav b:hover{ color:#fff; }
+  .nav .ln{ width:46px; height:1px; background:linear-gradient(90deg,transparent,#cfe3ff,transparent);
+    background-size:200% 100%; animation:sweep 2.4s linear infinite; }
+  @keyframes sweep{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  .side{ position:absolute; right:30px; top:50%; transform:translateY(-50%);
+    display:flex; flex-direction:column; gap:14px; }
+  .dot{ width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,140,170,.5);
+    color:#ff9bb4; display:flex; align-items:center; justify-content:center; font-size:13px;
+    background:rgba(255,120,150,.07); }
+  .brand{ position:absolute; top:34px; left:38px; font-size:12px; letter-spacing:.34em; font-weight:600; }
+
+  .scrollhint{ position:absolute; left:50%; bottom:74px; transform:translateX(-50%);
+    font-size:11px; letter-spacing:.42em; color:var(--dim); transition:opacity .6s; }
+  .scrollhint.gone{ opacity:0; }
+  .bar{ position:absolute; left:38px; right:38px; bottom:30px; height:1px;
+    background:rgba(255,255,255,.1); }
+  .bar i{ position:absolute; left:0; top:-1px; height:3px; background:#dfeaff;
+    box-shadow:0 0 10px #9fc4ff; transition:width .1s linear; }
+  .chap{ position:absolute; left:38px; bottom:46px; font-size:11px;
+    letter-spacing:.3em; color:var(--dim); }
+  .chap b{ color:var(--fg); }
+
+  /* 居中大标题(glitch 解码) */
+  .stage{ position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; opacity:0; transition:opacity .5s;
+    pointer-events:none; }
+  .stage.on{ opacity:1; }
+  .glitch{ font-family:var(--disp); font-size:clamp(40px,9vw,128px); font-weight:800; letter-spacing:-.02em;
+    line-height:.98; text-align:center; position:relative; }
+  .glitch::before,.glitch::after{ content:attr(data-t); position:absolute; inset:0; }
+  .glitch::before{ color:#ff3b6b; transform:translate(-3px,1px); mix-blend-mode:screen;
+    animation:gx 2.6s infinite steps(2); }
+  .glitch::after{ color:#23e0ff; transform:translate(3px,-1px); mix-blend-mode:screen;
+    animation:gx 3.1s infinite steps(2) reverse; }
+  @keyframes gx{0%,92%{clip-path:inset(0 0 100% 0)}93%{clip-path:inset(40% 0 40% 0)}
+    96%{clip-path:inset(8% 0 70% 0)}100%{clip-path:inset(0 0 100% 0)}}
+  .sub{ margin-top:22px; font-size:13px; letter-spacing:.4em; color:var(--dim); }
+
+  /* 联系页 */
+  #contact{ position:absolute; inset:0; z-index:5; pointer-events:none;
+    opacity:0; transition:opacity .6s; }
+  #contact.on{ opacity:1; }
+  .route{ position:absolute; top:46%; left:0; right:0; transform:translateY(-50%);
+    text-align:center; font-size:clamp(46px,10vw,140px); font-weight:300;
+    letter-spacing:.04em; }
+  .route span{ color:var(--dim); margin:0 .28em; font-weight:200; }
+  .ctop{ position:absolute; top:17%; left:0; right:0; text-align:center;
+    font-size:13px; letter-spacing:.5em; color:#cfd6e6; }
+  .cmail{ position:absolute; bottom:24%; left:0; right:0; text-align:center;
+    font-size:14px; letter-spacing:.24em; border-bottom:1px solid rgba(255,255,255,.35);
+    width:max-content; margin:0 auto; padding-bottom:6px; }
+  .csoc{ position:absolute; left:48px; bottom:15%; display:flex; gap:18px;
+    font-size:12px; letter-spacing:.2em; color:var(--dim); }
+  .clinks{ position:absolute; left:48px; bottom:8%; font-size:11px;
+    letter-spacing:.24em; color:var(--dim); line-height:2.4; }
+  .qr{ position:absolute; right:48px; bottom:9%; width:96px; height:96px;
+    image-rendering:pixelated; opacity:.85; }
+
+  /* 自定义光标 */
+  .cur{ position:fixed; z-index:50; width:30px; height:30px; margin:-15px 0 0 -15px;
+    border:1px solid rgba(220,232,255,.7); border-radius:50%; pointer-events:none;
+    transition:width .2s,height .2s,margin .2s,background .2s; mix-blend-mode:difference; }
+  .cur.big{ width:60px; height:60px; margin:-30px 0 0 -30px; background:rgba(255,255,255,.12); }
+  .cdot{ position:fixed; z-index:50; width:4px; height:4px; margin:-2px 0 0 -2px;
+    background:#dfeaff; border-radius:50%; pointer-events:none; }
+
+  /* 光标 VIEW 提示 */
+  .cur .lbl{ position:absolute; inset:0; display:flex; align-items:center;
+    justify-content:center; font-size:9px; letter-spacing:.18em; opacity:0;
+    color:#fff; transition:opacity .2s; }
+  .cur.view .lbl{ opacity:1; }
+
+  /* 个人介绍页(开场) */
+  .intro{ align-items:flex-start; justify-content:center;
+    padding-left:9vw; padding-right:9vw; }
+  .intro .eyebrow{ font-size:12px; letter-spacing:.42em; color:#9fb0d0; margin-bottom:26px; }
+  .intro h1{ font-family:var(--disp); font-size:clamp(54px,10vw,150px); font-weight:800; letter-spacing:-.03em;
+    line-height:.92; position:relative; }
+  .intro .cn{ margin-top:14px; font-size:clamp(15px,1.5vw,20px); letter-spacing:.5em;
+    color:#aeb6c8; font-weight:400; }
+  .intro .role{ margin-top:20px; font-size:clamp(15px,1.7vw,22px); letter-spacing:.12em;
+    color:#dfe3ec; font-weight:400; }
+  .intro .stmt{ margin-top:18px; max-width:540px; font-size:14px; line-height:1.9;
+    color:var(--dim); }
+  .intro .enter{ margin-top:54px; font-size:11px; letter-spacing:.4em; color:var(--dim);
+    display:flex; align-items:center; gap:14px; }
+  .intro .enter i{ width:54px; height:1px; display:block;
+    background:linear-gradient(90deg,#cfe3ff,transparent); }
+
+  /* 产品详情(可向上滚动的完整产品页) */
+  #detail{ position:fixed; inset:0; z-index:7; overflow:hidden; background:#04050a;
+    opacity:0; transition:opacity .4s ease; pointer-events:none; }
+  #detail.on{ opacity:1; }
+  #detail .page{ position:absolute; left:0; top:0; width:100%; will-change:transform; }
+  #detail .hero{ height:100vh; position:relative; display:flex; align-items:flex-end; }
+  #detail .heroImg{ position:absolute; inset:0; background:#11131c center/cover no-repeat;
+    filter:saturate(1.06) contrast(1.04); transform:scale(1.04); }
+  #detail .heroWater{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+  #detail .heroGrad{ position:absolute; inset:0; background:linear-gradient(180deg,
+    rgba(4,5,10,.30) 0%, rgba(4,5,10,.05) 38%, rgba(4,5,10,.94) 100%); }
+  #detail .heroTxt{ position:relative; padding:0 0 13vh 8vw; }
+  #detail .heroTxt .c{ font-size:12px; letter-spacing:.34em; color:#9fb0d0; margin-bottom:16px; }
+  #detail .heroTxt h2{ font-family:var(--disp); font-size:clamp(46px,8vw,118px); font-weight:800;
+    letter-spacing:-.02em; line-height:.94; }
+  #detail .tg{ margin-top:24px; display:flex; gap:8px; flex-wrap:wrap; }
+  #detail .tg span{ font-size:10px; letter-spacing:.16em; color:#cfd6e6;
+    border:1px solid rgba(255,255,255,.22); border-radius:20px; padding:6px 13px; }
+  #detail .scrollcue{ margin-top:36px; font-size:11px; letter-spacing:.34em;
+    color:var(--dim); animation:bob 2s infinite; }
+  #detail .body{ padding:15vh 8vw 18vh; max-width:1080px; margin:0 auto; }
+  #detail .lead{ font-size:clamp(20px,2.4vw,30px); line-height:1.6; font-weight:300;
+    color:#e3e6ee; }
+  #detail .grid{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:10vh 0; }
+  #detail .shot{ aspect-ratio:4/3; border-radius:12px;
+    background:#11131c center/cover no-repeat; }
+  #detail .shot.wide{ grid-column:1/-1; aspect-ratio:21/9; }
+  #detail .para{ font-size:15px; line-height:2.05; color:#aab0c0; max-width:680px; }
+  #detail .endbar{ margin-top:13vh; text-align:center; font-size:11px;
+    letter-spacing:.28em; color:var(--dim); }
+  #detail .dprog{ position:fixed; left:0; top:0; height:2px; width:0;
+    background:#cfe3ff; box-shadow:0 0 10px #9fc4ff; z-index:8; }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  /* 详情态:藏掉滚动相关 HUD,只留导航(对齐参考站) */
+  body.detailing .chap, body.detailing .bar,
+  body.detailing .scrollhint, body.detailing .stage{ opacity:0 !important; }
+
+  /* Loading 进度条 */
+  .load{ position:fixed; inset:0; z-index:24; background:#04050a;
+    display:flex; align-items:flex-end; justify-content:flex-start;
+    padding:8vw; transition:opacity .8s, visibility .8s; }
+  .load.done{ opacity:0; visibility:hidden; }
+  .load .lbox{ width:min(78vw,1180px); }
+  .load .ltop{ display:flex; justify-content:space-between; align-items:baseline;
+    font-size:11px; letter-spacing:.4em; color:var(--dim); margin-bottom:20px; }
+  .load .lpct{ font-family:var(--disp);
+    font-size:clamp(64px,14vw,190px); font-weight:800; line-height:1;
+    letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+  .load .lpct i{ font-size:.28em; font-weight:600; color:var(--dim);
+    letter-spacing:0; margin-left:.25em; vertical-align:.9em; }
+  .load .lline{ margin-top:26px; height:1px; background:rgba(255,255,255,.13); position:relative; }
+  .load .lline i{ position:absolute; left:0; top:-1px; height:2px; width:0%;
+    background:#eaf2ff; box-shadow:0 0 12px #9fc4ff; }
+  .load .lname{ font-family:var(--disp); font-size:clamp(20px,3vw,40px);
+    font-weight:700; letter-spacing:.02em; }
+
+  /* 科技感启动画面(进度条之后) */
+  #techboot{ position:fixed; inset:0; z-index:22; background:#04050a;
+    opacity:0; visibility:hidden; transition:opacity .6s, visibility .6s;
+    overflow:hidden; pointer-events:none; }
+  #techboot.on{ opacity:1; visibility:visible; }
+  #techboot .grid{ position:absolute; inset:-2px;
+    background-image:linear-gradient(rgba(120,170,255,.10) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,170,255,.10) 1px,transparent 1px);
+    background-size:46px 46px; mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 72%);
+    -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 0%,transparent 72%);
+    animation:tgrid 6s linear infinite; }
+  @keyframes tgrid{from{background-position:0 0}to{background-position:46px 46px}}
+  #techboot .scan{ position:absolute; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,transparent,#7fc4ff,transparent);
+    box-shadow:0 0 24px #7fc4ff; animation:tscan 2.4s linear infinite; }
+  @keyframes tscan{0%{top:8%}100%{top:92%}}
+  #techboot .ring{ position:absolute; left:50%; top:50%; border-radius:50%;
+    border:1px solid rgba(140,190,255,.28); transform:translate(-50%,-50%);
+    animation:trot 14s linear infinite; }
+  #techboot .ring.r2{ border-style:dashed; border-color:rgba(190,150,255,.30);
+    animation-duration:9s; animation-direction:reverse; }
+  @keyframes trot{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+  #techboot .tcap{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    text-align:center; }
+  #techboot .tcap h3{ font-family:var(--disp); font-size:clamp(22px,3vw,40px);
+    font-weight:700; letter-spacing:.3em; }
+  #techboot .tcap p{ margin-top:14px; font-size:12px; letter-spacing:.5em;
+    color:#7d93b8; }
+  #techboot .tcorner{ position:absolute; width:42px; height:42px;
+    border-color:rgba(150,195,255,.5); }
+</style>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div class="vig"></div><div class="grain"></div>
+
+  <div class="hud">
+    <div class="brand">黄吴备 · 作品集</div>
+    <div class="nav"><b id="navL">作品</b><span class="ln"></span><b id="navR">联系</b></div>
+    <div class="side"><div class="dot">⊞</div><div class="dot">A</div></div>
+
+    <!-- ↓↓↓ 改成你自己的:名字 / 身份 / 一句话 ↓↓↓ -->
+    <div class="stage intro" id="s-intro">
+      <div class="introWrap" id="introWrap">
+        <div class="eyebrow">作品集&nbsp;·&nbsp;2026</div>
+        <h1 class="glitch" data-t="HUANGWUBEI">HUANGWUBEI</h1>
+        <div class="cn">黄吴备</div>
+        <div class="role">AI 产品经理</div>
+        <div class="stmt">把信息变成内容,把内容变成影响力。这里是我做过的一些东西 —— 向下滑进入。</div>
+        <div class="enter"><i></i>向下滑进入</div>
+      </div>
+    </div>
+    <div class="stage" id="s-trans"><div class="glitch" data-t="EXPERIENCES">EXPERIENCES</div>
+      <div class="sub">WE BLEND STORY · ART · TECHNOLOGY</div></div>
+    <div class="stage" id="s-vortex"><div class="glitch" data-t="再 会">再 会</div>
+      <div class="sub">———  滑入星海  ———</div></div>
+
+    <div class="scrollhint" id="hint">滚动&nbsp;&nbsp;·&nbsp;&nbsp;拖拽&nbsp;&nbsp;·&nbsp;&nbsp;滑动</div>
+    <div class="chap"><b id="cIdx">01</b> / 05 &nbsp;—&nbsp; <span id="cName">INTRO</span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <div id="contact">
+    <div class="ctop">✦&nbsp;&nbsp;联系我&nbsp;&nbsp;✦</div>
+    <div class="route">LAX<span>→</span>NYC<span>→</span>AMS</div>
+    <div class="cmail">HELLO@STUDIO.MVP</div>
+    <div class="csoc"><span>IG</span><span>IN</span><span>X</span></div>
+    <div class="clinks">隐私声明<br>订阅更新<br>加入我们</div>
+    <canvas class="qr" id="qr" width="24" height="24"></canvas>
+  </div>
+
+  <div id="detail">
+    <div class="dprog" id="dProg"></div>
+    <div class="page" id="dPage">
+      <section class="hero">
+        <div class="heroImg" id="dImg"></div>
+        <canvas class="heroWater" id="dWater"></canvas>
+        <div class="heroGrad"></div>
+        <div class="heroTxt">
+          <div class="c" id="dC">CATEGORY</div>
+          <h2 id="dT">TITLE</h2>
+          <div class="tg" id="dTg"></div>
+          <div class="scrollcue">↑&nbsp;&nbsp;向上滑查看完整产品页</div>
+        </div>
+      </section>
+      <section class="body">
+        <p class="lead" id="dD">产品一句话介绍。</p>
+        <div class="grid">
+          <div class="shot" id="dS1"></div>
+          <div class="shot" id="dS2"></div>
+          <div class="shot wide" id="dS3"></div>
+        </div>
+        <p class="para">这里放产品正文:它解决什么问题、怎么用、亮点功能、数据成绩……
+          把你真实的文案和截图替换进来即可。这是一个完整的、可向上滚动浏览的产品页,
+          而不是一闪而过的卡片。</p>
+        <div class="endbar">— 完 —&nbsp;&nbsp;·&nbsp;&nbsp;滑到两端尽头即退出回画廊</div>
+      </section>
+    </div>
+  </div>
+
+  <div class="cur" id="cur"><span class="lbl">VIEW</span></div><div class="cdot" id="cdot"></div>
+  <div class="load" id="load">
+    <div class="lbox">
+      <div class="ltop"><span>HUANGWUBEI · 作品集</span><span>加载中</span></div>
+      <div class="lpct"><span id="cnt">0</span><i>%</i></div>
+      <div class="lline"><i id="lbar"></i></div>
+      <div class="lname" style="margin-top:22px">黄吴备</div>
+    </div>
+  </div>
+
+  <div id="techboot">
+    <div class="grid"></div><div class="scan"></div>
+    <div class="ring" style="width:62vmin;height:62vmin"></div>
+    <div class="ring r2" style="width:46vmin;height:46vmin"></div>
+    <div class="ring" style="width:30vmin;height:30vmin"></div>
+    <div class="tcap"><h3 class="glitch" data-t="SYSTEM ONLINE">SYSTEM ONLINE</h3>
+      <p>初始化沉浸式体验 · INITIALIZING</p></div>
+  </div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============ 引擎 ============ */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+const scene  = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x04050a, 0.022);
+const camera = new THREE.PerspectiveCamera(52, innerWidth/innerHeight, .1, 400);
+
+// RoomEnvironment:零下载就能给金属/玻璃漂亮的反射 —— 全息质感的关键
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+// 给 emblem 打高光的点光源(物理材质需要光才出彩)
+const keyL=new THREE.PointLight(0x66aaff,22,50); scene.add(keyL);
+const rimL=new THREE.PointLight(0xff5fae,16,50); rimL.position.set(-6,-3,4); scene.add(rimL);
+const topL=new THREE.PointLight(0x8affd0,12,50); topL.position.set(0,7,3); scene.add(topL);
+
+/* 后处理:辉光 + 色差/颗粒/暗角 —— 那种"高级感"几乎全靠这层 */
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene,camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight), 0.5, 0.5, 0.82);
+composer.addPass(bloom);
+const FX = {
+  uniforms:{ tDiffuse:{value:null}, uTime:{value:0}, uAmt:{value:0.0015},
+             uVig:{value:1.0}, uRipple:{value:0.0} },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position,1.0); }`,
+  fragmentShader:`
+    uniform sampler2D tDiffuse; uniform float uTime,uAmt,uVig,uRipple; varying vec2 vUv;
+    float rnd(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+    void main(){
+      vec2 uv = vUv;
+      vec2 d = (uv-0.5);
+      float L = length(d);
+      // 穿越时的"水波":一圈圈向外推的折射 + 整体往中心吸
+      if(uRipple>0.001){
+        float w = sin(L*26.0 - uTime*9.0) * 0.05 * uRipple;
+        uv += normalize(d+1e-5) * (w - L*0.18*uRipple);
+      }
+      // 镜头色差:离中心越远分离越大,穿越时猛增
+      float a = uAmt*(0.4+dot(d,d)*2.2)*(1.0+uRipple*9.0);
+      vec3 c;
+      c.r = texture2D(tDiffuse, uv + d*a).r;
+      c.g = texture2D(tDiffuse, uv).g;
+      c.b = texture2D(tDiffuse, uv - d*a).b;
+      // 暗角 + 颗粒 + 穿越白闪
+      c *= mix(1.0, smoothstep(0.95,0.2,L), uVig);
+      c += (rnd(uv+uTime)-0.5)*0.045;
+      c += uRipple*uRipple*0.5;
+      gl_FragColor = vec4(c,1.0);
+    }`
+};
+composer.addPass(new ShaderPass(FX));
+composer.addPass(new OutputPass());
+
+/* ============ 软粒子贴图 ============ */
+function softSprite(){
+  const c=document.createElement('canvas'); c.width=c.height=64;
+  const x=c.getContext('2d'); const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.25,'rgba(255,255,255,.7)');
+  g.addColorStop(1,'rgba(255,255,255,0)');
+  x.fillStyle=g; x.fillRect(0,0,64,64);
+  const t=new THREE.CanvasTexture(c); return t;
+}
+const SPRITE = softSprite();
+
+/* ============ 全局尘埃粒子场 ============ */
+function makeDust(count, radius){
+  const pos=new Float32Array(count*3), spd=new Float32Array(count), col=new Float32Array(count*3);
+  // 偏白的星色:大多冷白,少量蓝/紫/暖 —— 像真实星空
+  const pal=[[1,1,1],[1,1,1],[0.82,0.9,1.0],[0.7,0.8,1.0],[1.0,0.9,0.78],[0.78,0.62,1.0]];
+  for(let i=0;i<count;i++){
+    const r=(0.35+0.65*Math.pow(Math.random(),.5))*radius, t=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+    pos[i*3]=r*Math.sin(ph)*Math.cos(t); pos[i*3+1]=r*Math.sin(ph)*Math.sin(t)*.78; pos[i*3+2]=r*Math.cos(ph);
+    spd[i]=0.12+Math.pow(Math.random(),3.0)*1.7;       // 多数极小,少数大亮星
+    const k=pal[(Math.random()*pal.length)|0]; col[i*3]=k[0]; col[i*3+1]=k[1]; col[i*3+2]=k[2];
+  }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aSpd',new THREE.BufferAttribute(spd,1));
+  g.setAttribute('aCol',new THREE.BufferAttribute(col,3));
+  const m=new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uTime:{value:0}, uTex:{value:SPRITE}, uSize:{value:innerHeight*0.10}, uOpacity:{value:1} },
+    vertexShader:`
+      uniform float uTime,uSize; attribute float aSpd; attribute vec3 aCol;
+      varying vec3 vC; varying float vT;
+      void main(){
+        vC=aCol; vec3 p=position;
+        // 几乎静止的星点,只有极轻微的漂移(像太空里的恒星)
+        p.x+=sin(uTime*0.10+p.z*0.2)*0.32;
+        p.y+=cos(uTime*0.09+p.x*0.2)*0.28;
+        p.z+=sin(uTime*0.08+p.y*0.2)*0.32;
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        vT=0.45+0.55*sin(uTime*(1.0+aSpd*2.0)+aSpd*12.0);   // 星星闪烁
+        gl_PointSize=max(1.0, uSize*aSpd/(-mv.z));
+        gl_Position=projectionMatrix*mv;
+      }`,
+    fragmentShader:`
+      uniform sampler2D uTex; uniform float uOpacity; varying vec3 vC; varying float vT;
+      void main(){ float a=texture2D(uTex,gl_PointCoord).a;
+        gl_FragColor=vec4(vC*(0.6+vT),a*uOpacity*(0.35+vT*0.65)); }`
+  });
+  return new THREE.Points(g,m);
+}
+const dust = makeDust(9000, 120); scene.add(dust);
+
+/* ============ 标志性 emblem(全息镜面) ============ */
+const emblem = new THREE.Group();
+const irid = new THREE.MeshPhysicalMaterial({
+  metalness:1, roughness:0.14, iridescence:1, iridescenceIOR:1.6,
+  clearcoat:1, clearcoatRoughness:0.2, envMapIntensity:2.2,
+  color:0x5566aa, emissive:0x14233f, emissiveIntensity:0.7
+});
+const ring = new THREE.Mesh(new THREE.TorusGeometry(1.15,0.055,32,140), irid);
+emblem.add(ring);
+// 水滴回环线
+class Drop extends THREE.Curve{ getPoint(t){
+  const a=t*Math.PI*2-Math.PI/2, r=1.15+0.55*Math.pow(Math.max(0,Math.sin(t*Math.PI)),0.7);
+  return new THREE.Vector3(Math.cos(a)*r*0.62, Math.sin(a)*r-0.15+0.62, 0);
+}}
+emblem.add(new THREE.Mesh(new THREE.TubeGeometry(new Drop(),160,0.035,12,false), irid));
+// 内部六边形 'a' 体块
+const hex = new THREE.Shape();
+for(let i=0;i<6;i++){ const a=Math.PI/2+i*Math.PI/3, R=0.62;
+  i? hex.lineTo(Math.cos(a)*R,Math.sin(a)*R) : hex.moveTo(Math.cos(a)*R,Math.sin(a)*R); }
+hex.closePath();
+const hexM=new THREE.Mesh(new THREE.ExtrudeGeometry(hex,{depth:0.16,bevelEnabled:true,bevelSize:0.04,bevelThickness:0.04,bevelSegments:3}), irid);
+hexM.position.z=-0.08; emblem.add(hexM);
+
+/* emblem 周围的科技 HUD 环(细环 + 点阵环,营造科技感) */
+const ringMat=new THREE.MeshBasicMaterial({ color:0x9ec4ff, transparent:true,
+  opacity:0.22, blending:THREE.AdditiveBlending, depthWrite:false });
+const ringMat2=new THREE.MeshBasicMaterial({ color:0xc6a8ff, transparent:true,
+  opacity:0.16, blending:THREE.AdditiveBlending, depthWrite:false });
+const techRing=new THREE.Group();
+const tr1=new THREE.Mesh(new THREE.TorusGeometry(2.05,0.006,8,128), ringMat);
+const tr2=new THREE.Mesh(new THREE.TorusGeometry(2.55,0.005,8,128), ringMat2);
+tr2.rotation.x=0.5; techRing.add(tr1); techRing.add(tr2);
+{ const dn=180, dp=new Float32Array(dn*3);
+  for(let i=0;i<dn;i++){ const a=i/dn*Math.PI*2, rr=2.95+(i%5===0?0.18:0);
+    dp[i*3]=Math.cos(a)*rr; dp[i*3+1]=Math.sin(a)*rr; dp[i*3+2]=0; }
+  const dg=new THREE.BufferGeometry(); dg.setAttribute('position',new THREE.BufferAttribute(dp,3));
+  techRing.add(new THREE.Points(dg,new THREE.PointsMaterial({ size:0.05, map:SPRITE,
+    color:0x9ec4ff, transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending, opacity:0.6 }))); }
+emblem.add(techRing); emblem.userData.techRing=techRing;
+emblem.scale.set(0,0,0); scene.add(emblem);
+
+/* ============ 3D 卡片画廊(相机穿行) ============ */
+// 每张卡片 = 一个产品。第 1 张用本地导入的图(assets/product-01.jpg)做示范
+const ITEMS=[
+  {t:'产品 01', c:'你的产品',  s:'product', col:0x4ea0ff, img:'assets/product-01.jpg',
+   tags:['案例','2026','上线'], desc:'把你的产品封面图换到这里。点进去就是它的完整产品页。'},
+  {t:'PATRONUS',c:'品牌 / 3D',  s:'patro',  col:0xb070ff, tags:['品牌','WEBGL']},
+  {t:'NEBULA',  c:'装置',        s:'nebula', col:0xff5fa0, tags:['装置','灯光']},
+  {t:'HARMONIC',c:'XR / VR / AI',s:'harmon', col:0x42e8c0, tags:['XR','AI']},
+  {t:'SECRET',  c:'多人在线',    s:'secret', col:0x8affc0, tags:['实时']},
+  {t:'HORIZON', c:'生成式',      s:'horiz',  col:0xffa24e, tags:['生成式']},
+  {t:'VOID',    c:'实时渲染',    s:'void',   col:0x6a7bff, tags:['着色器']},
+];
+// 玻璃后面的产品图:cover 铺图 + 轻微内部视差(嵌在玻璃里的纵深感),不发光
+const imgVert=`varying vec2 vUv; void main(){ vUv=uv;
+  gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`;
+const imgFrag=`precision highp float; uniform sampler2D uTex;
+  uniform vec2 uPlane,uImg,uPar; uniform float uRad; varying vec2 vUv;
+  vec2 cover(vec2 s,vec2 i,vec2 uv){ float rs=s.x/s.y,ri=i.x/i.y;
+    vec2 n=rs<ri?vec2(i.x*s.y/i.y,s.y):vec2(s.x,i.y*s.x/i.x);
+    vec2 o=(rs<ri?vec2((n.x-s.x)*.5,0.):vec2(0.,(n.y-s.y)*.5))/n; return uv*s/n+o; }
+  void main(){
+    vec2 uv=cover(uPlane,uImg,vUv)+uPar;
+    vec3 c=texture2D(uTex,clamp(uv,0.001,0.999)).rgb;
+    // 离圆角边的距离(世界尺度),用于把图柔和地"融"进玻璃,无生硬边、无间隙
+    vec2 q=abs((vUv-0.5)*uPlane)-(uPlane*0.5-vec2(uRad));
+    float sdf=length(max(q,0.0))+min(max(q.x,q.y),0.0)-uRad;
+    float soft=smoothstep(0.0,0.16,-sdf);            // 边缘内侧柔和过渡
+    c*=mix(0.55,1.0,soft);                            // 往边缘渐隐入玻璃,不是切边
+    // 高级感:顶部微亮的玻璃天光 + 一道极淡的斜向柔光
+    c*=mix(1.06,0.90,vUv.y);
+    float sheen=smoothstep(0.42,0.0,abs(vUv.x*0.55+vUv.y*0.45-0.52));
+    c+=sheen*0.045;
+    c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,0.96);  // 极轻收一点饱和,更克制高级
+    gl_FragColor=vec4(c,1.0); }`;
+function gradTex(seed){
+  const c=document.createElement('canvas'); c.width=512; c.height=640; const x=c.getContext('2d');
+  let h=0; for(const ch of seed) h=(h*31+ch.charCodeAt(0))%360;
+  const g=x.createLinearGradient(0,0,512,640);
+  g.addColorStop(0,`hsl(${h} 60% 30%)`); g.addColorStop(1,`hsl(${(h+70)%360} 55% 10%)`);
+  x.fillStyle=g; x.fillRect(0,0,512,640);
+  return { tex:new THREE.CanvasTexture(c), url:c.toDataURL() };
+}
+// 圆角矩形 → 挤出成有厚度的玻璃板
+function roundedRectShape(w,h,r){
+  const s=new THREE.Shape();
+  s.absarc( w/2-r,  h/2-r, r, 0,         Math.PI*0.5);
+  s.absarc(-w/2+r,  h/2-r, r, Math.PI*0.5, Math.PI);
+  s.absarc(-w/2+r, -h/2+r, r, Math.PI,    Math.PI*1.5);
+  s.absarc( w/2-r, -h/2+r, r, Math.PI*1.5, Math.PI*2);
+  return s;
+}
+const cardW=4.4, cardH=3.0, cardD=0.40;    // 卡片宽 / 高 / 玻璃厚度(更厚一点更高级)
+const cardR=0.24;                          // 圆角
+const glassGeo=new THREE.ExtrudeGeometry(roundedRectShape(cardW,cardH,cardR),
+  { depth:cardD, bevelEnabled:true, bevelThickness:0.07, bevelSize:0.06,
+    bevelSegments:5, curveSegments:22 });
+glassGeo.translate(0,0,-cardD/2);          // 厚度居中
+// 产品图:与玻璃同款圆角、几乎铺满整块板(不再是矩形小图 → 无间隙)
+const imgW=cardW-0.10, imgH=cardH-0.10, imgR=cardR-0.03;
+const imgGeo=new THREE.ShapeGeometry(roundedRectShape(imgW,imgH,imgR), 22);
+{ const ps=imgGeo.attributes.position, uv=imgGeo.attributes.uv;
+  for(let k=0;k<ps.count;k++) uv.setXY(k,(ps.getX(k)+imgW/2)/imgW,(ps.getY(k)+imgH/2)/imgH);
+  uv.needsUpdate=true; }
+
+const gallery=new THREE.Group(); scene.add(gallery);
+const cards=[];
+ITEMS.forEach((it,i)=>{
+  const ph=gradTex(it.s);
+  const tint=new THREE.Color(it.col);
+  const g=new THREE.Group();
+  // 玻璃本体:真实折射 + 厚度 + 磨砂,背后粒子环境会透过来
+  const glass=new THREE.Mesh(glassGeo, new THREE.MeshPhysicalMaterial({
+    transmission:1.0, thickness:1.5, roughness:0.045, ior:1.52,
+    metalness:0, clearcoat:1.0, clearcoatRoughness:0.06,
+    envMapIntensity:2.8, transparent:true, side:THREE.FrontSide,
+    color:tint.clone().lerp(new THREE.Color(0xffffff),0.95),
+    attenuationColor:tint.clone(), attenuationDistance:5.0,
+    emissive:tint.clone(), emissiveIntensity:0.02,
+    specularIntensity:1.0, specularColor:new THREE.Color(0xffffff) }));
+  // 产品图,嵌在玻璃前壳后面 → 隔着厚玻璃看,自然折射/磨砂
+  const imgMat=new THREE.ShaderMaterial({ vertexShader:imgVert, fragmentShader:imgFrag,
+    uniforms:{ uTex:{value:ph.tex}, uPlane:{value:new THREE.Vector2(imgW,imgH)},
+      uImg:{value:new THREE.Vector2(512,640)}, uRad:{value:imgR},
+      uPar:{value:new THREE.Vector2()} }});
+  const img=new THREE.Mesh(imgGeo,imgMat);
+  img.position.z = cardD/2 - 0.06;
+  g.add(img); g.add(glass);
+  const side=i%2?1:-1;
+  g.position.set(side*(2.4+Math.random()*1.4), (Math.random()-0.5)*2.6, -8 - i*7.5);
+  g.rotation.y=-side*0.32; g.rotation.z=(Math.random()-0.5)*0.05;
+  g.userData={ base:g.position.clone(), baseRot:g.rotation.clone(),
+    it, idx:i, imgURL:ph.url, hv:0, img, imgMat, glass, par:new THREE.Vector2() };
+  glass.userData.card=g; img.userData.card=g;
+  gallery.add(g); cards.push(g);
+  const src = it.img || `https://picsum.photos/seed/${it.s}/900/1100`;
+  new THREE.TextureLoader().load(src,
+    t=>{ t.colorSpace=THREE.SRGBColorSpace; imgMat.uniforms.uTex.value=t;
+         imgMat.uniforms.uImg.value.set(t.image.width,t.image.height);
+         g.userData.imgURL=src; });
+  // 卡片周围少量彩色微尘(点缀,不喧宾)
+  const pc=420, pp=new Float32Array(pc*3);
+  for(let j=0;j<pc;j++){ pp[j*3]=g.position.x+(Math.random()-0.5)*7;
+    pp[j*3+1]=g.position.y+(Math.random()-0.5)*7; pp[j*3+2]=g.position.z+(Math.random()-0.5)*7; }
+  const pg=new THREE.BufferGeometry(); pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  gallery.add(new THREE.Points(pg,new THREE.PointsMaterial({ size:0.06, map:SPRITE,
+    color:it.col, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.5 })));
+});
+
+/* ===== 流动曲线路径 + 沿路径递进的科技粒子流(让画廊有群体感、不孤单) ===== */
+const pathCurve=new THREE.CatmullRomCurve3([
+  new THREE.Vector3( 0.0, 1.4,   6),
+  new THREE.Vector3(-3.4, 2.0,  -4),
+  new THREE.Vector3( 3.2,-1.6, -14),
+  new THREE.Vector3(-2.6, 1.8, -24),
+  new THREE.Vector3( 3.0, 1.0, -34),
+  new THREE.Vector3(-3.2,-1.4, -44),
+  new THREE.Vector3( 2.4, 1.6, -54),
+  new THREE.Vector3( 0.0,-0.6, -64),
+], false, 'catmullrom', 0.4);
+const pathPts=pathCurve.getSpacedPoints(260);
+const pathGrp=new THREE.Group(); pathGrp.visible=false; scene.add(pathGrp);
+// 路径只用粒子呈现 —— 不画线、不画发光管
+// 沿路径流动的科技粒子(更密、更有体积感的粒子带)
+const STREAM=4800;
+const sPos=new Float32Array(STREAM*3), sT=new Float32Array(STREAM),
+      sOff=new Float32Array(STREAM*3), sRnd=new Float32Array(STREAM);
+for(let i=0;i<STREAM;i++){ sT[i]=Math.random();
+  // 围绕曲线的随机体积偏移(越靠外越稀)→ 像一条流动的星尘带
+  const a=Math.random()*6.283, rr=Math.pow(Math.random(),0.6);
+  sOff[i*3]=Math.cos(a)*rr; sOff[i*3+1]=Math.sin(a)*rr; sOff[i*3+2]=(Math.random()-0.5)*0.6;
+  sRnd[i]=Math.random(); }
+const sGeo=new THREE.BufferGeometry();
+sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+sGeo.setAttribute('aR',new THREE.BufferAttribute(sRnd,1));
+const stream=new THREE.Points(sGeo, new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  uniforms:{ uTex:{value:SPRITE}, uSize:{value:innerHeight*0.045}, uOp:{value:1} },
+  vertexShader:`uniform float uSize; attribute float aR; varying float vR;
+    void main(){ vR=aR; vec4 mv=modelViewMatrix*vec4(position,1.0);
+      gl_PointSize=uSize*(0.35+aR*1.2)/(-mv.z+0.1); gl_Position=projectionMatrix*mv; }`,
+  fragmentShader:`uniform sampler2D uTex; uniform float uOp; varying float vR;
+    void main(){ float a=texture2D(uTex,gl_PointCoord).a;
+      vec3 c=mix(vec3(0.45,0.82,1.0), vec3(0.92,0.97,1.0), vR);
+      gl_FragColor=vec4(c, a*uOp*(0.30+0.70*vR)); }`}));
+pathGrp.add(stream);
+
+/* ===== 每块玻璃后面的柔和光晕(悬浮发光,靠 bloom,不刺眼) ===== */
+const haloGeo=new THREE.PlaneGeometry(cardW*1.75, cardH*1.9);
+cards.forEach(g=>{
+  const halo=new THREE.Mesh(haloGeo, new THREE.MeshBasicMaterial({
+    map:SPRITE, color:g.userData.it.col, transparent:true, depthWrite:false,
+    blending:THREE.AdditiveBlending, opacity:0.0 }));
+  halo.position.z=-cardD-0.25; g.add(halo); g.userData.halo=halo;
+});
+
+/* ============ 漩涡粒子 ============ */
+function makeVortex(n){
+  const pos=new Float32Array(n*3), a=new Float32Array(n);
+  for(let i=0;i<n;i++){ pos[i*3]=0; pos[i*3+1]=0; pos[i*3+2]=0;
+    a[i]=Math.random(); }
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('aR',new THREE.BufferAttribute(a,1));
+  const m=new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uTime:{value:0}, uTex:{value:SPRITE}, uAmp:{value:0}, uSize:{value:innerHeight*0.05} },
+    vertexShader:`uniform float uTime,uAmp,uSize; attribute float aR; varying float vR;
+      void main(){ vR=aR; float t=aR*40.0+uTime*1.4;
+        float rad=(0.3+aR*5.0)*uAmp; float z=(aR-0.5)*26.0*uAmp;
+        vec3 p=vec3(cos(t)*rad, sin(t)*rad, z);
+        vec4 mv=modelViewMatrix*vec4(p,1.0);
+        gl_PointSize=uSize*uAmp/(-mv.z+0.1); gl_Position=projectionMatrix*mv; }`,
+    fragmentShader:`uniform sampler2D uTex; uniform float uAmp; varying float vR;
+      void main(){ float al=texture2D(uTex,gl_PointCoord).a;
+        vec3 c=mix(vec3(0.4,0.8,1.0),vec3(0.8,0.5,1.0),vR);
+        gl_FragColor=vec4(c,al*uAmp); }`});
+  return new THREE.Points(g,m);
+}
+const vortex=makeVortex(2600); scene.add(vortex);
+
+/* ============ 联系页地球 ============ */
+const globe=new THREE.Group(); globe.visible=false; scene.add(globe);
+const gWire=new THREE.Mesh(new THREE.SphereGeometry(3.4,40,28),
+  new THREE.MeshBasicMaterial({ color:0x2a3550, wireframe:true, transparent:true, opacity:.28 }));
+globe.add(gWire);
+{ const n=2200, p=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ const t=Math.random()*Math.PI*2, ph=Math.acos(2*Math.random()-1);
+    p[i*3]=3.45*Math.sin(ph)*Math.cos(t); p[i*3+1]=3.45*Math.sin(ph)*Math.sin(t); p[i*3+2]=3.45*Math.cos(ph); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(p,3));
+  globe.add(new THREE.Points(g,new THREE.PointsMaterial({ size:0.045, color:0x7fd0ff,
+    map:SPRITE, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.8 }))); }
+globe.position.set(0,0,-6);
+
+// 伪二维码(纯装饰)
+{ const q=document.getElementById('qr'), cx=q.getContext('2d'); cx.fillStyle='#dfeaff';
+  for(let y=0;y<24;y++)for(let xx=0;xx<24;xx++) if((xx*13+y*7+((xx^y)&5))%3===0) cx.fillRect(xx,y,1,1);
+  cx.fillRect(0,0,7,7); cx.fillRect(17,0,7,7); cx.fillRect(0,17,7,7);
+  cx.fillStyle='#04050a'; cx.fillRect(1,1,5,5); cx.fillRect(18,1,5,5); cx.fillRect(1,18,5,5);
+  cx.fillStyle='#dfeaff'; cx.fillRect(2,2,3,3); cx.fillRect(19,2,3,3); cx.fillRect(2,19,3,3); }
+
+/* ============ 虚拟滚动 + 惯性 + 产品潜入 ============ */
+const S={ target:0, cur:0, last:0 };
+let interacted=false;
+function flag(){ if(!interacted){ interacted=true; document.getElementById('hint').classList.add('gone'); } }
+
+// 交互状态机:scroll(画廊) → in(潜入) → detail(详情) → out(退出) → scroll
+let mode='scroll', dive=0, ease=0, active=null, hover=null, savedP=0, inGallery=false;
+const DUR_IN=0.95, DUR_OUT=0.8;
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+
+// 详情页内的纵向滚动:0=封面(进入处) 1=页尾
+let det={cur:0,target:0}, over=0;
+function detScrollBy(a){
+  if(mode!=='detail') return;
+  const atTop=det.cur<=0.004, atBot=det.cur>=0.996;
+  // 在顶部继续往回 / 滑到底再往前 → 累积越界量,够了就退出
+  if((atTop&&a<0)||(atBot&&a>0)){ over+=Math.abs(a); if(over>0.14) startOut(); return; }
+  over=0; det.target=THREE.MathUtils.clamp(det.target+a,0,1);
+}
+function enterDive(card){
+  if(!card || mode!=='scroll') return;
+  mode='in'; active=card; savedP=S.cur; dive=0; det.cur=det.target=0; over=0;
+  const it=card.userData.it, img=card.userData.imgURL;
+  document.getElementById('dT').textContent=it.t;
+  document.getElementById('dC').textContent=it.c;
+  document.getElementById('dD').textContent=it.desc||(it.t+' —— 把你真实的产品文案放这里。');
+  document.getElementById('dImg').style.backgroundImage=`url("${img}")`;
+  buildWater(img);                                  // 预生成水波粒子(潜入时就备好)
+  // 详情页里的几张配图:有本地图就复用,否则取 picsum 变体(离线则留底色)
+  ['dS1','dS2','dS3'].forEach((id,k)=>{
+    const u = it.img ? img : `https://picsum.photos/seed/${it.s}${k}/1200/900`;
+    document.getElementById(id).style.backgroundImage=`url("${u}")`;
+  });
+  const tg=document.getElementById('dTg'); tg.innerHTML='';
+  (it.tags||['CASE STUDY']).forEach(x=>{ const s=document.createElement('span'); s.textContent=x; tg.appendChild(s); });
+  document.getElementById('cur').classList.remove('view');
+}
+function startOut(){ if(mode==='detail'){ mode='out'; det.target=0; over=0;
+  document.getElementById('detail').classList.remove('on'); } }
+
+// 滚轮:画廊=滚动;详情=翻产品页(滑到尽头才退出)
+addEventListener('wheel', e=>{ e.preventDefault(); flag();
+  if(mode==='scroll') S.target=THREE.MathUtils.clamp(S.target+e.deltaY*0.00055,0,1);
+  else if(mode==='detail') detScrollBy(e.deltaY*0.0009);
+}, {passive:false});
+
+// 指针:画廊里 短按=进入 / 拖=滚动;详情里 拖=翻页(点击不退出)
+let drag=false, dy0=0, dx0=0, dt0=0, downT=0, moved=0, pY=0;
+addEventListener('pointerdown', e=>{ pointer(e); downT=performance.now(); moved=0;
+  dx0=e.clientX; dy0=e.clientY; pY=e.clientY; dt0=S.target; drag=true; flag(); });
+addEventListener('pointermove', e=>{ pointer(e);
+  moved=Math.max(moved, Math.hypot(e.clientX-dx0, e.clientY-dy0));
+  if(drag && mode==='scroll' && moved>6)
+    S.target=THREE.MathUtils.clamp(dt0-(e.clientY-dy0)/innerHeight*1.1,0,1);
+  if(drag && mode==='detail') detScrollBy((pY-e.clientY)*0.0019);
+  pY=e.clientY; });
+addEventListener('pointerup', ()=>{
+  const quick=performance.now()-downT<350 && moved<8;
+  if(quick && mode==='scroll' && hover) enterDive(hover);
+  drag=false; });
+addEventListener('keydown', e=>{
+  if(mode==='detail'){
+    if(e.key==='Escape') startOut();
+    else if(e.key==='ArrowUp'||e.key==='PageUp') detScrollBy(-0.12);
+    else if(e.key==='ArrowDown'||e.key==='PageDown'||e.key===' ') detScrollBy(0.12);
+    return;
+  }
+  if(mode!=='scroll') return;
+  if(e.key==='ArrowDown')S.target=Math.min(1,S.target+.05);
+  if(e.key==='ArrowUp')S.target=Math.max(0,S.target-.05); flag(); });
+
+/* 自定义光标 + 鼠标视差 */
+const ptr={x:0,y:0,tx:0,ty:0,mx:innerWidth/2,my:innerHeight/2};
+const cur=document.getElementById('cur'), cdot=document.getElementById('cdot');
+const introWrap=document.getElementById('introWrap');
+const dPage=document.getElementById('dPage'), dProg=document.getElementById('dProg');
+function pointer(e){ ptr.mx=e.clientX; ptr.my=e.clientY;
+  ptr.tx=(e.clientX/innerWidth-0.5); ptr.ty=(e.clientY/innerHeight-0.5);
+  ndc.x=(e.clientX/innerWidth)*2-1; ndc.y=-(e.clientY/innerHeight)*2+1; }
+addEventListener('pointermove',pointer);
+document.querySelectorAll('.nav b,.dot').forEach(el=>{
+  el.addEventListener('pointerenter',()=>cur.classList.add('big'));
+  el.addEventListener('pointerleave',()=>cur.classList.remove('big')); });
+let cx2=innerWidth/2, cy2=innerHeight/2;
+
+/* glitch 文字解码 */
+function scramble(el){ const real=el.dataset.t, ch='█▓▒░/\\<>+*#@'; let f=0;
+  clearInterval(el._iv);
+  el._iv=setInterval(()=>{ f++; let o='';
+    for(let i=0;i<real.length;i++) o+= i< f/2 ? real[i] : ch[(Math.random()*ch.length)|0];
+    el.textContent=o; el.dataset.t=real;
+    if(f/2>=real.length){ el.textContent=real; clearInterval(el._iv); } }, 45); }
+
+/* ============ 章节调度 ============ */
+const CH=[
+  {n:'开场'},{n:'简介'},{n:'作品'},{n:'归位'},{n:'星海'}
+];
+function band(p,a,b){ // p 在 [a,b] 内的 0→1→0 钟形权重
+  if(p<a||p>b) return 0; const m=(a+b)/2, h=(b-a)/2;
+  return 1-Math.min(1,Math.abs(p-m)/h);
+}
+function ramp(p,a,b){ return THREE.MathUtils.clamp((p-a)/(b-a),0,1); }
+function plateau(p,a,b,c,d){ return Math.max(0, Math.min(ramp(p,a,b), 1-ramp(p,c,d))); }
+let shownStage='', shownChap=-1;
+function setStage(id){ if(shownStage===id) return;
+  document.querySelectorAll('.stage').forEach(s=>s.classList.remove('on'));
+  shownStage=id; if(id){ const el=document.getElementById(id);
+    el.classList.add('on'); scramble(el.querySelector('.glitch')); } }
+
+/* ============ 主循环 ============ */
+const clock=new THREE.Clock();
+function resize(){ const w=innerWidth,h=innerHeight;
+  renderer.setSize(w,h); composer.setSize(w,h); bloom.setSize(w,h);
+  camera.aspect=w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize',resize); resize();
+
+function loop(){
+  requestAnimationFrame(loop);
+  const dt=clock.getDelta(), tm=clock.elapsedTime;
+
+  if(mode==='scroll') S.cur += (S.target-S.cur)*0.06;   // 潜入时冻结滚动 → 退出后精确回到原轨迹
+  const vel=THREE.MathUtils.clamp((S.cur-S.last)*30,-1.2,1.2); S.last=S.cur;
+  const p=S.cur;
+
+  /* 潜入/退出推进 + 缓动 */
+  if(mode==='in'){ dive=Math.min(1,dive+dt/DUR_IN);
+    if(dive>=1){ mode='detail'; document.getElementById('detail').classList.add('on'); } }
+  else if(mode==='out'){ dive=Math.max(0,dive-dt/DUR_OUT);
+    if(dive<=0){ mode='scroll'; active=null; S.target=S.cur; } }
+  ease = dive<0.5 ? 4*dive*dive*dive : 1-Math.pow(-2*dive+2,3)/2;
+  document.body.classList.toggle('detailing', mode!=='scroll');
+
+  /* 详情页水波粒子:进入详情时启动,离开时停 */
+  if(mode==='detail'){ if(!wRAF) waterStart(); }
+  else if(mode==='scroll' && wRAF){ stopWater(); }
+
+  /* 详情页:把内部滚动平滑映射到页面位移 + 顶部进度条 */
+  if(mode!=='scroll'){
+    det.cur += (det.target-det.cur)*0.12;
+    const range=Math.max(1, dPage.scrollHeight - innerHeight);
+    dPage.style.transform=`translate3d(0,${(-det.cur*range)|0}px,0)`;
+    dProg.style.width=(det.cur*100).toFixed(1)+'%';
+  }
+
+  // 章节权重:开场emblem → 简介 → 作品(玻璃板) → emblem归位 → 飞入星海
+  const wIntro=1-ramp(p,0.10,0.24),
+        wTrans=band(p,0.16,0.34),
+        wGal=plateau(p,0.26,0.34,0.74,0.82),
+        wEndIn=ramp(p,0.80,0.90),      // 划完玻璃板 → 大图标归位
+        wWarp=ramp(p,0.90,1.00),       // 图标飞向宇宙深处
+        wEmblem=Math.max(wIntro,wEndIn);
+
+  /* 星空常驻,关键段更密 */
+  dust.material.uniforms.uTime.value=tm;
+  dust.material.uniforms.uOpacity.value=(0.25+0.75*Math.max(wIntro,wEndIn,wTrans*0.6,wGal*0.6,wWarp))*(1-ease*0.85);
+  dust.rotation.y=tm*0.012;
+
+  /* — 大图标 emblem:开场登场 / 结尾归位再飞入星海 — */
+  const eS=wEmblem*1.5*(1-wWarp*0.93);            // 飞走时缩小
+  emblem.scale.setScalar(eS);
+  emblem.position.set(0,0, 0.5 - (1-wEmblem)*2 - wWarp*70 );  // 结尾沿 -Z 冲入深空
+  emblem.rotation.y=tm*0.4 + wWarp*tm*1.4; emblem.rotation.x=Math.sin(tm*0.3)*0.15;
+  emblem.userData.techRing.rotation.z=-tm*0.25;     // HUD 环反向慢转
+  emblem.userData.techRing.rotation.y=tm*0.12;
+  emblem.visible=eS>0.004;
+  keyL.position.set(Math.cos(tm*0.5)*6, 3.5, Math.sin(tm*0.5)*6+4);
+  setStage( wIntro>0.55?'s-intro' : wTrans>0.5?'s-trans' : (wEndIn>0.55&&wWarp<0.4)?'s-vortex' : '' );
+  // 介绍页跟随鼠标做轻微视差 —— 和 3D 场景产生关联
+  introWrap.style.transform=`translate(${ptr.x*30}px, ${ptr.y*22}px)`;
+
+  /* — Beat3 画廊:相机沿走廊飞行 — */
+  gallery.visible=wGal>0.005;
+  const gp=ramp(p,0.26,0.70);                    // 画廊内部 0→1
+  const camZ = wGal>0.005 ? 2 - gp*56 : 9;       // 相机一路往 -Z 钻
+  inGallery = wGal>0.35;
+
+  // 悬停拾取(射线打玻璃/图,回溯到卡片 group)
+  if(mode==='scroll' && inGallery){
+    ray.setFromCamera(ndc,camera);
+    const hit=ray.intersectObjects(cards,true)[0];
+    let o=hit?hit.object:null; while(o && !o.userData.card) o=o.parent;
+    hover = o ? o.userData.card : null;
+  } else hover=null;
+  cur.classList.toggle('view', !!hover && mode==='scroll');
+
+  const camDir=new THREE.Vector3(); camera.getWorldDirection(camDir);
+  cards.forEach((g,i)=>{
+    const ud=g.userData;
+    if(g===active && dive>0){
+      // 「画廊原位」↔「相机正前方铺满」按 ease 插值 —— ease=0 即原位,退出无缝
+      const hx=ud.base.x+ptr.x*1.2,
+            hy=ud.base.y+ptr.y*-0.8+Math.sin(tm*0.6+i)*0.18,
+            hz=ud.base.z;
+      const tp=camera.position.clone().addScaledVector(camDir,2.4);
+      g.position.set(THREE.MathUtils.lerp(hx,tp.x,ease),
+                     THREE.MathUtils.lerp(hy,tp.y,ease),
+                     THREE.MathUtils.lerp(hz,tp.z,ease));
+      const hq=new THREE.Quaternion().setFromEuler(ud.baseRot);
+      g.quaternion.copy(hq).slerp(camera.quaternion,ease);
+      g.scale.setScalar(THREE.MathUtils.lerp(1,3.0,ease));
+      ud.imgMat.uniforms.uPar.value.set(0,0);
+      ud.halo.material.opacity=0;
+      g.visible=true; return;
+    }
+    g.visible = dive<0.45;                          // 潜入过半:世界淡出
+    const ht=(g===hover && mode==='scroll')?1:0;
+    ud.hv += (ht - ud.hv)*0.10; const hv=ud.hv;
+    // 维持画廊轨迹 + 悬停轻微前移
+    g.position.set(ud.base.x+ptr.x*1.2,
+                   ud.base.y+ptr.y*-0.8+Math.sin(tm*0.6+i)*0.18,
+                   ud.base.z + hv*0.7);
+    // 悬停时朝鼠标方向轻轻偏转(小点缀) + 极微的呼吸
+    g.rotation.set(
+      ud.baseRot.x + ptr.y* 0.10*hv + Math.sin(tm*0.5+i)*0.006,
+      ud.baseRot.y + ptr.x*-0.14*hv,
+      ud.baseRot.z);
+    g.scale.setScalar(1 + hv*0.035);
+    // 玻璃随悬停更"亮"一点(物理反射,不是发光);图做内部视差
+    ud.glass.material.envMapIntensity = 2.0 + hv*1.2;
+    ud.glass.material.clearcoat       = 0.7 + hv*0.3;
+    ud.halo.material.opacity = (0.055 + hv*0.22) * wGal;   // 柔和悬浮光晕
+    ud.par.lerp(hv>0.01 ? {x:ptr.x*0.05, y:ptr.y*-0.04} : {x:0,y:0}, 0.12);
+    ud.imgMat.uniforms.uPar.value.copy(ud.par);
+  });
+  gallery.children.forEach(o=>{ if(o.isPoints) o.visible = dive<0.45; });
+
+  /* 流动曲线路径粒子(沿路径递进,群体感) */
+  pathGrp.visible = wGal>0.01 && dive<0.45;
+  if(pathGrp.visible){
+    stream.material.uniforms.uOp.value = wGal;
+    const pa=sGeo.attributes.position.array, N=pathPts.length-1;
+    for(let i=0;i<STREAM;i++){
+      let t=(sT[i]+tm*0.03)%1; const f=t*N, a=f|0, bl=f-a;
+      const p0=pathPts[a], p1=pathPts[a+1], o=0.6+2.1*sRnd[i];
+      pa[i*3]  = p0.x+(p1.x-p0.x)*bl + sOff[i*3]  *o;
+      pa[i*3+1]= p0.y+(p1.y-p0.y)*bl + sOff[i*3+1]*o;
+      pa[i*3+2]= p0.z+(p1.z-p0.z)*bl + sOff[i*3+2]*o;
+    }
+    sGeo.attributes.position.needsUpdate=true;
+  }
+
+  /* — 飞入星海时的粒子拖流(原漩涡复用为 warp 爆发) — */
+  const warpAmp=Math.max(wWarp, wEndIn*0.25);
+  vortex.visible=warpAmp>0.005;
+  vortex.material.uniforms.uTime.value=tm;
+  vortex.material.uniforms.uAmp.value=warpAmp;
+  vortex.position.set(0,0,-2 - wWarp*30);
+
+  globe.visible=false;                       // 旧"联系"球体已移除(衔接更顺)
+  document.getElementById('navR').textContent = '联系';
+
+  /* 相机:画廊走廊;开场/结尾看大图标;飞走时随之推进星海 */
+  ptr.x+=(ptr.tx-ptr.x)*0.04; ptr.y+=(ptr.ty-ptr.y)*0.04;
+  let tgt;
+  if(wGal>0.4){ camera.position.set(ptr.x*1.4,ptr.y*-1.0,camZ+8);
+    tgt=new THREE.Vector3(ptr.x*1.4,ptr.y*-1.0,camZ-4); }
+  else { camera.position.set(ptr.x*0.8, ptr.y*-0.5,
+           8.5 - wTrans*5 - wWarp*5);
+    tgt=new THREE.Vector3(0,0, 0.5 - wWarp*34); }   // 视线随图标沉入深空
+  camera.lookAt(tgt);
+
+  /* 后处理强度随速度/段落变化 */
+  FX.uniforms.uTime.value=tm;
+  FX.uniforms.uAmt.value=0.0014 + Math.abs(vel)*0.010 + wWarp*0.014;
+  FX.uniforms.uRipple.value += ((mode==='scroll'?0:Math.sin(ease*Math.PI)) - FX.uniforms.uRipple.value)*0.25;
+  bloom.strength=0.3 + wEmblem*0.55 + wWarp*0.6;
+
+  /* HUD:章节按真实阶段映射 */
+  const ci = p<0.16?0 : p<0.26?1 : p<0.80?2 : p<0.90?3 : 4;
+  if(ci!==shownChap){ shownChap=ci;
+    document.getElementById('cIdx').textContent=String(ci+1).padStart(2,'0');
+    document.getElementById('cName').textContent=CH[ci].n; }
+  document.getElementById('bar').style.width=(p*100)+'%';
+
+  /* 自定义光标 */
+  cx2+=(ptr.mx-cx2)*0.18; cy2+=(ptr.my-cy2)*0.18;
+  cur.style.transform=`translate(${cx2}px,${cy2}px)`;
+  cdot.style.transform=`translate(${ptr.mx}px,${ptr.my}px)`;
+
+  composer.render();
+}
+
+/* ===== 详情页:水波粒子鼠标交互(图被打散成颗粒,随鼠标流动 + 水滴光晕) ===== */
+const wc=document.getElementById('dWater'), wctx=wc.getContext('2d');
+let wp=[], wRAF=0, wReady=false; const wImg=new Image(); wImg.crossOrigin='anonymous';
+const wMouse={x:-9999,y:-9999};
+addEventListener('pointermove', e=>{ wMouse.x=e.clientX; wMouse.y=e.clientY; });
+function buildWater(url){
+  wReady=false;
+  wImg.onload=()=>{
+    const r=wc.getBoundingClientRect();
+    const W=wc.width=Math.max(2,r.width|0), H=wc.height=Math.max(2,r.height|0);
+    const oc=document.createElement('canvas'); oc.width=W; oc.height=H;
+    const ox=oc.getContext('2d');
+    const ir=wImg.width/wImg.height, cr=W/H;
+    let dw=W,dh=H,dx=0,dy=0;
+    if(ir>cr){ dh=H; dw=H*ir; dx=(W-dw)/2; } else { dw=W; dh=W/ir; dy=(H-dh)/2; }
+    ox.drawImage(wImg,dx,dy,dw,dh);
+    let data; try{ data=ox.getImageData(0,0,W,H).data; }catch(e){ wReady=false; return; }
+    const step=Math.max(5, Math.round(Math.min(W,H)/150));   // 控制粒子数
+    wp=[];
+    for(let y=0;y<H;y+=step) for(let x=0;x<W;x+=step){
+      const idx=(y*W+x)*4;
+      wp.push({ hx:x, hy:y, x, y, vx:0, vy:0, r:data[idx], g:data[idx+1], b:data[idx+2] });
+    }
+    wReady=true;
+  };
+  wImg.onerror=()=>{ wReady=false; };
+  wImg.src=url;
+}
+function stopWater(){ if(wRAF){ cancelAnimationFrame(wRAF); wRAF=0; }
+  if(wc.width) wctx.clearRect(0,0,wc.width,wc.height); }
+function waterStart(){ if(wRAF) return;
+  const tick=()=>{ if(mode!=='detail'){ stopWater(); return; }
+    wRAF=requestAnimationFrame(tick); waterStep(); };
+  wRAF=requestAnimationFrame(tick); }
+function waterStep(){
+  const W=wc.width,H=wc.height; if(!wReady||!W) return;
+  const r=wc.getBoundingClientRect();
+  const mx=wMouse.x-r.left, my=wMouse.y-r.top;
+  wctx.fillStyle='rgba(6,8,14,0.20)'; wctx.fillRect(0,0,W,H);   // 拖尾,产生流动残影
+  const R=130, R2=R*R;
+  for(let k=0;k<wp.length;k++){ const p=wp[k];
+    const dx=p.x-mx, dy=p.y-my, d2=dx*dx+dy*dy;
+    if(d2<R2){ const d=Math.sqrt(d2)||1, f=(R-d)/R*5.4;
+      p.vx+=dx/d*f; p.vy+=dy/d*f; }
+    p.vx+=(p.hx-p.x)*0.013; p.vy+=(p.hy-p.y)*0.013;   // 弹回原位(像水面恢复)
+    p.vx*=0.85; p.vy*=0.85; p.x+=p.vx; p.y+=p.vy;
+    const sp=Math.min(1,(Math.abs(p.vx)+Math.abs(p.vy))*0.16);
+    wctx.fillStyle='rgb('+Math.min(255,p.r*(1+sp*0.7)|0)+','
+      +Math.min(255,p.g*(1+sp*0.7)|0)+','+Math.min(255,p.b*(1+sp)|0)+')';
+    wctx.fillRect(p.x, p.y, 2, 2);
+  }
+  if(mx>-500 && mx<W+500){            // 光标处的水滴光晕
+    const g=wctx.createRadialGradient(mx,my,0,mx,my,95);
+    g.addColorStop(0,'rgba(190,228,255,0.45)');
+    g.addColorStop(0.4,'rgba(120,180,255,0.14)');
+    g.addColorStop(1,'rgba(0,0,0,0)');
+    wctx.fillStyle=g; wctx.beginPath(); wctx.arc(mx,my,95,0,7); wctx.fill();
+  }
+}
+addEventListener('resize', ()=>{ if(wReady && wImg.src) buildWater(wImg.src); });
+
+loop();
+
+/* 进场:等环境就绪后淡出 loading(带兜底) */
+let prog=0, booted=false;
+const tb=document.getElementById('techboot');
+function bootDone(){ if(booted) return; booted=true;
+  document.getElementById('cnt').textContent='100';
+  document.getElementById('lbar').style.width='100%';
+  setTimeout(()=>{                                   // ① 进度条结束 → 淡出
+    document.getElementById('load').classList.add('done');
+    tb.classList.add('on');                           // ② 科技启动画面
+    scramble(tb.querySelector('.glitch'));
+    setTimeout(()=> tb.classList.remove('on'), 2000); // ③ 过渡到大图标(emblem)
+  }, 420);
+}
+const iv=setInterval(()=>{ prog+= (100-prog)*0.045 + 1.3;
+  if(prog>=99.5){ prog=100; clearInterval(iv); bootDone(); }
+  document.getElementById('cnt').textContent=String(Math.round(prog));
+  document.getElementById('lbar').style.width=prog+'%';
+}, 40);
+setTimeout(bootDone, 6000);                            // 兜底
+</script>
+</body>
+</html>
